@@ -10,6 +10,7 @@ a partir dos laudos em PDF publicados pelo órgão ambiental.
 | API        | Node.js 20+, Express 5, Zod, Pino, Helmet                         |
 | Banco      | MongoDB 7 + Mongoose (índice geoespacial `2dsphere`)              |
 | Coleta     | Axios + Cheerio (lista os PDFs), pdf-parse (texto), node-cron     |
+| OCR        | pdfjs-dist (imagem do PDF) + tesseract.js (português)             |
 | Frontend   | React 18, Vite, React-Leaflet (OpenStreetMap), TanStack Query     |
 | Infra dev  | Docker Compose (Mongo + Mongo Express)                            |
 
@@ -39,6 +40,7 @@ frontend/src
 ```
 Site oficial ──► scraper (links .pdf) ──► download ──► hash SHA-256 (deduplica)
              ──► pdf-parse (texto) ──► reportParser (status por ponto)
+             ──► se a tabela for imagem: tableGrid (acha as células) ──► OCR célula a célula
              ──► MongoDB (reports + measurements) ──► API ──► React + Leaflet
 ```
 
@@ -50,9 +52,11 @@ cp backend/.env.example backend/.env       # ajuste SOURCE_URL e ADMIN_API_KEY
 cp frontend/.env.example frontend/.env
 npm install
 npm run seed                               # cadastra os pontos de monitoramento
-npm run sync                               # baixa e processa os laudos
+npm run sync                               # baixa e processa os 10 laudos mais recentes (npm run sync 300 = histórico)
+npm run import                             # ou: importa PDFs salvos em backend/laudos/
 npm run dev                                # API :3333 + Web :5173
-npm test                                   # testes do parser
+npm test                                   # testes rápidos
+npm run test:ocr -w backend                # OCR de um laudo real (~20 s)
 ```
 
 ## Endpoints
@@ -66,8 +70,11 @@ npm test                                   # testes do parser
 | GET    | `/api/v1/reports?page=&limit=`     | Laudos processados                            |
 | POST   | `/api/v1/sync` (header `x-api-key`)| Dispara a sincronização                       |
 
-## Próximos passos
+## Observações sobre a fonte
 
-1. Inspecionar o HTML da página de origem e ajustar o filtro em `backend/src/scraper/sourceScraper.js`.
-2. Baixar 2–3 PDFs reais, colar trechos do texto em `backend/tests/` e ajustar `reportParser.js`.
-3. Trocar os códigos/coordenadas de exemplo em `backend/scripts/seed.js` pelos oficiais.
+- Página: https://www.sema.ma.gov.br/laudos-de-balneabilidade. O scraper entende os formatos de 2022 a 2026
+  (título no link, título no parágrafo anterior, links do Google Drive).
+- Os laudos são **escaneados**: a tabela é imagem, então o resultado vem do OCR. O modelo de português
+  vem do pacote npm `@tesseract.js-data/por` (o OCR não precisa de internet).
+- Se o certificado HTTPS do site estiver vencido, baixe os PDFs pelo navegador para `backend/laudos/`
+  e rode `npm run import`.

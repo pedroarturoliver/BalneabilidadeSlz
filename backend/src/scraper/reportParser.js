@@ -51,3 +51,40 @@ function findIssueDate(lines) {
   const any = preferred ?? lines.find((l) => parseBrDate(l));
   return any ? parseBrDate(any) : null;
 }
+
+/**
+ * Junta código e condição de cada linha. Se o OCR errar um código (ex.: "P0"),
+ * mas a numeração das outras linhas for sequencial (P01, P02...), usa a posição.
+ */
+export function assignCodes(rows) {
+  const dataRows = rows.filter((r) => r.status);
+  const parsed = dataRows.map((r) => {
+    const m = /P\s*0*(\d{1,3})/.exec(r.codeText ?? '');
+    return m ? Number(m[1]) : null;
+  });
+
+  // Deslocamento entre posição e número (normalmente 1: linha 0 → P01)
+  const offsets = parsed.map((n, i) => (n == null ? null : n - i)).filter((o) => o != null);
+  const offset = mostCommon(offsets);
+
+  return dataRows
+    .map((r, i) => {
+      let n = parsed[i];
+      if ((n == null || n - i !== offset) && offset != null) n = i + offset;
+      if (n == null) return null;
+      return {
+        code: `P${String(n).padStart(2, '0')}`,
+        status: r.status,
+        rawText: `${r.codeText} | ${r.statusText}`,
+      };
+    })
+    .filter(Boolean);
+}
+
+function mostCommon(values) {
+  const counts = new Map();
+  for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
+  let best = null;
+  for (const [v, c] of counts) if (best == null || c > counts.get(best)) best = v;
+  return best;
+}

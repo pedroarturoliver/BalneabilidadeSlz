@@ -4,3 +4,4 @@ dist/
 *.log
 backend/storage/
 coverage/
+backend/laudos/

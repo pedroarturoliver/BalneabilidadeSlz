@@ -8,6 +8,9 @@ const reportSchema = new mongoose.Schema(
     // SHA-256 do arquivo: evita reprocessar o mesmo PDF
     fileHash: { type: String, required: true, unique: true },
     filePath: { type: String },
+    number: { type: String, trim: true }, // ex.: "251/26"
+    periodStart: { type: Date }, // início do período de monitoramento
+    periodEnd: { type: Date }, // fim do período de monitoramento
     issuedAt: { type: Date }, // data de emissão do laudo
     status: {
       type: String,
