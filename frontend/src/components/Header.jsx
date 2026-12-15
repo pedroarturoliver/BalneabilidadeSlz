@@ -43,7 +43,12 @@ function ReportSummary() {
         <dd>{data?.counts?.IMPROPRIA ?? '—'}</dd>
       </div>
       <div className="stat">
-        <dt>Último laudo</dt>
+        <dt>
+          Último laudo:{' '}
+          <a href="https://sema.ma.gov.br/laudos-de-balneabilidade" target="_blank" rel="noreferrer">
+            SEMA
+          </a>
+        </dt>
         <dd className={lastReportDate ? 'stat-date' : undefined}>{formatDate(lastReportDate)}</dd>
       </div>
     </dl>

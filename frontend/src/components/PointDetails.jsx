@@ -75,11 +75,6 @@ export function PointDetails({ point, onClose }) {
                 <li key={index}>
                   <span>{formatDate(entry.sampledAt)}</span>
                   <StatusBadge status={entry.status} />
-                  {entry.report?.sourceUrl && (
-                    <a href={entry.report.sourceUrl} target="_blank" rel="noreferrer">
-                      Laudo
-                    </a>
-                  )}
                 </li>
               ))}
             </ul>

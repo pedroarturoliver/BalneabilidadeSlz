@@ -470,11 +470,6 @@
   border-bottom: 0;
 }
 
-.point-history-list a {
-  margin-left: auto;
-  color: var(--primary);
-}
-
 @media (max-width: 768px) {
   .map-layout {
     grid-template-columns: minmax(0, 1fr);
