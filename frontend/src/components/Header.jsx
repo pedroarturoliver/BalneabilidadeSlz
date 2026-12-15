@@ -1,35 +1,51 @@
+import logo from '../assets/balneabilidade-slz.svg';
 import { useSummary } from '../hooks/useBalneability.js';
 import { formatDate } from '../utils/status.js';
 
-export function Header() {
-  const { data } = useSummary();
-
+export function Header({ pages, activePath, onNavigate }) {
   return (
-    <header className="header">
-      <div>
-        <h1>Balneabilidade São Luís</h1>
-        <p className="muted">Condições das praias segundo os laudos oficiais</p>
-      </div>
+    <header className="site-header">
+      <a className="brand-bar" href="/" onClick={(event) => onNavigate(event, '/')}>
+        <img src={logo} alt="BalneabilidadeSlz — Mapa" />
+      </a>
 
-      {data && (
-        <div className="header-stats">
-          <Stat label="Próprias" value={data.counts.PROPRIA} tone="ok" />
-          <Stat label="Impróprias" value={data.counts.IMPROPRIA} tone="bad" />
-          <div className="stat">
-            <span className="stat-label">Último laudo</span>
-            <span className="stat-value small">{formatDate(data.lastReport?.issuedAt)}</span>
-          </div>
-        </div>
-      )}
+      <div className="header-toolbar">
+        <nav className="site-nav" aria-label="Navegação principal">
+          {pages.map(({ path, label }) => (
+            <a
+              key={path}
+              href={path}
+              aria-current={path === activePath ? 'page' : undefined}
+              onClick={(event) => onNavigate(event, path)}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        {activePath === '/' && <ReportSummary />}
+      </div>
     </header>
   );
 }
 
-function Stat({ label, value, tone }) {
+function ReportSummary() {
+  const { data } = useSummary();
+  const lastReportDate = data?.lastReport?.issuedAt;
+
   return (
-    <div className={`stat stat-${tone}`}>
-      <span className="stat-label">{label}</span>
-      <span className="stat-value">{value}</span>
-    </div>
+    <dl className="header-stats" aria-label="Resumo do laudo">
+      <div className="stat stat-ok">
+        <dt>Próprias</dt>
+        <dd>{data?.counts?.PROPRIA ?? '—'}</dd>
+      </div>
+      <div className="stat stat-bad">
+        <dt>Impróprias</dt>
+        <dd>{data?.counts?.IMPROPRIA ?? '—'}</dd>
+      </div>
+      <div className="stat">
+        <dt>Último laudo</dt>
+        <dd className={lastReportDate ? 'stat-date' : undefined}>{formatDate(lastReportDate)}</dd>
+      </div>
+    </dl>
   );
 }

@@ -1,54 +1,91 @@
+import { useEffect, useRef } from 'react';
 import { usePointHistory } from '../hooks/useBalneability.js';
 import { StatusBadge } from './StatusBadge.jsx';
 import { formatDate, getStatus } from '../utils/status.js';
 
 export function PointDetails({ point, onClose }) {
-  const { data, isLoading } = usePointHistory(point.code);
+  const { data, isLoading, isError } = usePointHistory(point.code);
+  const history = data?.history ?? [];
+  const closeButton = useRef(null);
+  const selectionTrigger = useRef(null);
+
+  useEffect(() => {
+    if (document.activeElement !== closeButton.current) {
+      selectionTrigger.current = document.activeElement;
+    }
+    closeButton.current?.focus();
+  }, [point.code]);
+
+  function closeDetails() {
+    selectionTrigger.current?.focus();
+    onClose();
+  }
 
   return (
-    <section className="details" aria-label={`Detalhes de ${point.beach}`}>
-      <header className="details-header">
+    <section
+      className="point-details"
+      aria-labelledby="point-details-heading"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') closeDetails();
+      }}
+    >
+      <header className="point-details-header">
         <div>
-          <h2>{point.beach}</h2>
-          <span className="muted small">
-            Ponto {point.code} · Coleta em {formatDate(point.sampledAt)}
-          </span>
+          <h2 id="point-details-heading">{point.beach}</h2>
+          <p>
+            Ponto {point.code}
+            {point.sampledAt && ` · Coleta em ${formatDate(point.sampledAt)}`}
+          </p>
         </div>
-        <button className="icon-button" onClick={onClose} aria-label="Fechar">
+        <button
+          ref={closeButton}
+          type="button"
+          className="point-details-close"
+          onClick={closeDetails}
+          aria-label="Fechar detalhes do ponto"
+        >
           ×
         </button>
       </header>
 
-      <StatusBadge status={point.status} />
-      {point.description && <p>{point.description}</p>}
+      <StatusBadge status={point.status} descriptive />
+      {point.description && <p className="point-description">{point.description}</p>}
 
-      <h3>Histórico</h3>
-      {isLoading && <p className="muted">Carregando...</p>}
+      <div className="point-history">
+        <h3>Histórico</h3>
+        {isLoading && <p className="muted" role="status">Carregando histórico…</p>}
+        {isError && <p className="error" role="alert">Não foi possível carregar o histórico.</p>}
+        {!isLoading && !isError && history.length === 0 && (
+          <p className="muted">Nenhuma coleta registrada para este ponto.</p>
+        )}
+        {history.length > 0 && (
+          <>
+            <div className="point-history-strip" aria-hidden="true">
+              {history.map((entry, index) => (
+                <span
+                  key={index}
+                  title={`${formatDate(entry.sampledAt)} · ${getStatus(entry.status).label}`}
+                  style={{ background: getStatus(entry.status).color }}
+                />
+              ))}
+            </div>
 
-      <div className="history-strip">
-        {data?.history.map((h, i) => (
-          <span
-            key={i}
-            className="history-cell"
-            title={`${formatDate(h.sampledAt)} — ${getStatus(h.status).label}`}
-            style={{ background: getStatus(h.status).color }}
-          />
-        ))}
+            <ul className="point-history-list">
+              {history.slice(0, 8).map((entry, index) => (
+                <li key={index}>
+                  <span>{formatDate(entry.sampledAt)}</span>
+                  <StatusBadge status={entry.status} />
+                  {entry.report?.sourceUrl && (
+                    <a href={entry.report.sourceUrl} target="_blank" rel="noreferrer">
+                      Laudo
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
-
-      <ul className="history-list">
-        {data?.history.slice(0, 8).map((h, i) => (
-          <li key={i}>
-            <span>{formatDate(h.sampledAt)}</span>
-            <StatusBadge status={h.status} />
-            {h.report?.sourceUrl && (
-              <a href={h.report.sourceUrl} target="_blank" rel="noreferrer">
-                Laudo
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
