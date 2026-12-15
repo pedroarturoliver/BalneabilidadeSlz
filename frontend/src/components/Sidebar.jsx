@@ -1,7 +1,11 @@
 import { StatusBadge } from './StatusBadge.jsx';
 import { STATUS } from '../utils/status.js';
+import '../styles/map.css';
 
-const FILTERS = [{ key: 'TODOS', label: 'Todas' }, ...Object.entries(STATUS).map(([key, s]) => ({ key, label: s.label }))];
+const FILTERS = [
+  { key: 'TODOS', label: 'Todas' },
+  ...Object.entries(STATUS).map(([key, { label }]) => ({ key, label })),
+];
 
 export function Sidebar({
   isLoading,
@@ -15,51 +19,74 @@ export function Sidebar({
   selectPoint,
 }) {
   return (
-    <aside className="sidebar">
+    <aside className="map-sidebar" aria-labelledby="map-sidebar-heading">
+      <h1 id="map-sidebar-heading">Pontos monitorados</h1>
       <input
-        className="search"
+        className="point-search"
         type="search"
-        placeholder="Buscar praia ou ponto..."
+        aria-label="Buscar praia ou ponto"
+        placeholder="Buscar praia ou ponto…"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
 
-      <div className="filters" role="tablist">
-        {FILTERS.map((f) => (
+      <div className="point-filters" role="group" aria-label="Filtrar por balneabilidade">
+        {FILTERS.map(({ key, label }) => (
           <button
-            key={f.key}
-            role="tab"
-            aria-selected={statusFilter === f.key}
-            className={statusFilter === f.key ? 'chip active' : 'chip'}
-            onClick={() => setStatusFilter(f.key)}
+            key={key}
+            type="button"
+            aria-pressed={statusFilter === key}
+            onClick={() => setStatusFilter(key)}
           >
-            {f.label}
+            {label}
           </button>
         ))}
       </div>
 
-      {isLoading && <p className="muted">Carregando pontos...</p>}
-      {isError && <p className="error">Não foi possível carregar os dados.</p>}
-
-      <ul className="point-list">
-        {visiblePoints.map((p) => (
-          <li key={p.code}>
-            <button
-              className={selectedPoint?.code === p.code ? 'point-card selected' : 'point-card'}
-              onClick={() => selectPoint(p.code)}
-            >
-              <div>
-                <strong>{p.beach}</strong>
-                <span className="muted small">Ponto {p.code}</span>
-              </div>
-              <StatusBadge status={p.status} />
-            </button>
-          </li>
-        ))}
-        {!isLoading && visiblePoints.length === 0 && (
-          <li className="muted">Nenhum ponto encontrado.</li>
+      <div className="point-results">
+        {isLoading && <p className="point-feedback" role="status">Carregando pontos…</p>}
+        {isError && (
+          <p className="point-feedback error" role="alert">Não foi possível carregar os dados.</p>
         )}
-      </ul>
+        {!isLoading && !isError && visiblePoints.length === 0 && (
+          <div className="point-feedback" role="status">
+            {search.trim() ? (
+              <>
+                <strong>Nenhum ponto encontrado</strong>
+                <p>Tente outro nome de praia ou código de ponto.</p>
+              </>
+            ) : statusFilter !== 'TODOS' ? (
+              <>
+                <strong>Nenhum ponto com este status</strong>
+                <p>Escolha outro filtro para ver os pontos no mapa.</p>
+              </>
+            ) : (
+              <strong>Nenhum ponto monitorado disponível</strong>
+            )}
+          </div>
+        )}
+
+        {visiblePoints.length > 0 && (
+          <ul className="point-list">
+            {visiblePoints.map((point) => (
+              <li key={point.code}>
+                <button
+                  type="button"
+                  className="point-card"
+                  aria-pressed={selectedPoint?.code === point.code}
+                  onClick={() => selectPoint(point.code)}
+                >
+                  <span className="point-card-text">
+                    <strong>{point.beach}</strong>
+                    <span>Ponto {point.code}</span>
+                  </span>
+                  <StatusBadge status={point.status} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </aside>
   );
 }
