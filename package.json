@@ -2,6 +2,7 @@
   "name": "balneabilidade-slz",
   "private": true,
   "version": "0.1.0",
+  "type": "module",
   "description": "Painel de balneabilidade das praias de São Luís - MA",
   "workspaces": [
     "backend",
@@ -12,7 +13,7 @@
     "build": "npm run build -w frontend",
     "test": "npm test -w backend",
     "seed": "npm run seed -w backend",
-    "sync": "npm run sync -w backend",
+    "sync": "npm run sync -w backend --",
     "import": "npm run import -w backend --"
   },
   "devDependencies": {

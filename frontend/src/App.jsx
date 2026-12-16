@@ -56,7 +56,7 @@ export default function App() {
 
   return (
     <div className="site-shell">
-      <Header pages={pages} activePath={page.path} onNavigate={navigate} />
+      <Header pages={pages} activePath={page.path} onNavigate={navigate} controller={controller} />
       {Component ? (
         <Component />
       ) : (

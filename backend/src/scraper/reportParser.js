@@ -5,9 +5,9 @@ import { escapeRegex, normalize, parseBrDate } from '../utils/text.js';
  * Converte o texto de um laudo em resultados por ponto.
  *
  * Função PURA (sem banco, sem rede): fácil de testar com trechos reais dos PDFs.
- * A heurística abaixo procura, linha a linha, um ponto conhecido (código ou apelido)
- * e o status "PRÓPRIA"/"IMPRÓPRIA" na mesma linha. Depois de baixar alguns PDFs reais,
- * adapte-a ao layout do documento (ex.: tabelas em que o status fica na linha seguinte).
+ * Procura, linha a linha, um ponto conhecido (código ou apelido) e o status
+ * "PRÓPRIA"/"IMPRÓPRIA". Se o status vier sem ponto na linha (laudos gerados pelo Word,
+ * em que cada célula da tabela vira uma linha), vale o último código de ponto visto.
  *
  * @param {string} text Texto extraído do PDF
  * @param {Array<{ code: string, aliases?: string[] }>} points Pontos cadastrados
@@ -19,15 +19,21 @@ export function parseReport(text, points) {
     regex: new RegExp(
       `\\b(${[p.code, ...(p.aliases ?? [])].map((a) => escapeRegex(normalize(a))).join('|')})\\b`,
     ),
+    codeRegex: new RegExp(`\\b${escapeRegex(normalize(p.code))}\\b`),
   }));
 
   const results = new Map();
+  let current = null; // último ponto citado (pelo código) ainda sem status
 
   for (const line of lines) {
     const status = detectStatus(line);
-    if (!status) continue;
+    if (!status) {
+      current = matchers.find((m) => m.codeRegex.test(line)) ?? current;
+      continue;
+    }
 
-    const match = matchers.find((m) => m.regex.test(line));
+    const match = matchers.find((m) => m.regex.test(line)) ?? current;
+    current = null;
     if (match && !results.has(match.code)) {
       results.set(match.code, { code: match.code, status, rawText: line });
     }
@@ -47,6 +53,13 @@ export function detectStatus(line) {
 }
 
 function findIssueDate(lines) {
+  // "Data da última coleta" com a data na mesma linha ou logo abaixo
+  const collect = lines.findIndex((l) => /COLETA/.test(l));
+  if (collect !== -1) {
+    const near = lines.slice(collect, collect + 3).find((l) => parseBrDate(l));
+    if (near) return parseBrDate(near);
+  }
+
   const preferred = lines.find((l) => /(EMISSAO|EMITIDO|DATA|PERIODO)/.test(l) && parseBrDate(l));
   const any = preferred ?? lines.find((l) => parseBrDate(l));
   return any ? parseBrDate(any) : null;

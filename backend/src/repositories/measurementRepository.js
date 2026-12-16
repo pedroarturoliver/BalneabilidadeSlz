@@ -10,12 +10,22 @@ export const measurementRepository = {
     ]);
   },
 
+  /** Resultados de um laudo específico (um por ponto). */
+  findByReport(reportId) {
+    return Measurement.find({ report: reportId }).lean();
+  },
+
   findHistoryByPoint(pointId, { limit = 30 } = {}) {
     return Measurement.find({ point: pointId })
       .sort({ sampledAt: -1 })
       .limit(limit)
-      .populate('report', 'title issuedAt sourceUrl')
+      .populate('report', 'title number periodStart periodEnd issuedAt sourceUrl')
       .lean();
+  },
+
+  /** Apaga as medições do laudo que não são destes pontos. */
+  removeFromReport(reportId, keepPointIds) {
+    return Measurement.deleteMany({ report: reportId, point: { $nin: keepPointIds } });
   },
 
   bulkUpsert(measurements) {

@@ -5,6 +5,10 @@ import { syncReports } from '../services/syncService.js';
 
 /** Agenda a sincronização periódica dos laudos (configurável via SYNC_CRON). */
 export function scheduleSyncJob() {
+  if (env.SYNC_ON_START) {
+    syncReports().catch((err) => logger.error({ err }, 'Erro na sincronização inicial'));
+  }
+
   if (!env.SYNC_CRON) {
     logger.info('SYNC_CRON vazio: sincronização automática desativada');
     return null;

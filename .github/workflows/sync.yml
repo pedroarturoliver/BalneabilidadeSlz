@@ -1,0 +1,33 @@
+# Verifica se saiu laudo novo na página da SEMA e atualiza o banco (MongoDB Atlas).
+# Roda aqui, e não na Vercel, porque o OCR dos PDFs demora mais que o limite de uma função serverless.
+name: Sincronizar laudos
+
+on:
+  schedule:
+    - cron: '0 11,21 * * *' # 8h e 18h em São Luís (UTC-3)
+  workflow_dispatch: # permite rodar na mão pela aba Actions
+
+concurrency:
+  group: sync-laudos
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Configura o .env a partir dos secrets
+        run: |
+          {
+            echo "NODE_ENV=production"
+            echo "MONGODB_URI=${{ secrets.MONGODB_URI }}"
+            echo "SOURCE_URL=https://www.sema.ma.gov.br/laudos-de-balneabilidade"
+            echo "ADMIN_API_KEY=nao-usada-no-actions"
+          } > backend/.env
+      - run: npm run sync -w backend
