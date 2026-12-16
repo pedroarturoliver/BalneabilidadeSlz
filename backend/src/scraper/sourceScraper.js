@@ -46,6 +46,13 @@ export function parseReportTitle(text) {
   };
 }
 
+/** Ano do laudo: sufixo do número ("252/26" → 2026) ou fim do período. */
+export function reportYear(link) {
+  const suffix = /\/(\d{2,4})$/.exec(link.number ?? '')?.[1];
+  if (suffix) return suffix.length === 2 ? 2000 + Number(suffix) : Number(suffix);
+  return (link.periodEnd ?? link.periodStart)?.getUTCFullYear() ?? null;
+}
+
 /**
  * Tira a data do nome do arquivo do laudo, que é o fim do período monitorado
  * (ex.: "Laudo_de_Balneabilidade_30_11_2026.pdf", "Laudo-de-Balneabilidade_04_01_2022.pdf").

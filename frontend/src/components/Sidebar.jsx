@@ -1,5 +1,5 @@
 import { StatusBadge } from './StatusBadge.jsx';
-import { STATUS } from '../utils/status.js';
+import { STATUS, formatPeriod, reportName } from '../utils/status.js';
 import '../styles/map.css';
 
 const FILTERS = [
@@ -14,13 +14,35 @@ export function Sidebar({
   selectedPoint,
   statusFilter,
   setStatusFilter,
+  beaches,
+  beachFilter,
+  setBeachFilter,
   search,
   setSearch,
   selectPoint,
+  summary,
+  reportId,
+  setReportId,
+  isReportLoading,
 }) {
   return (
     <aside className="map-sidebar" aria-labelledby="map-sidebar-heading">
       <h1 id="map-sidebar-heading">Pontos monitorados</h1>
+      {reportId && summary?.report && (
+        <div className="report-notice" role="status">
+          {isReportLoading ? (
+            <span>Carregando laudo…</span>
+          ) : (
+            <span>
+              Você está vendo o <strong>{reportName(summary.report)}</strong> (
+              {formatPeriod(summary.report)}).
+            </span>
+          )}
+          <button type="button" onClick={() => setReportId(null)}>
+            Voltar ao mais recente
+          </button>
+        </div>
+      )}
       <input
         className="point-search"
         type="search"
@@ -29,6 +51,20 @@ export function Sidebar({
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
+
+      <select
+        className="beach-filter"
+        aria-label="Filtrar por praia"
+        value={beachFilter}
+        onChange={(e) => setBeachFilter(e.target.value)}
+      >
+        <option value="TODAS">Todas as praias</option>
+        {beaches.map(({ name, count }) => (
+          <option key={name} value={name}>
+            {name} ({count} {count === 1 ? 'ponto' : 'pontos'})
+          </option>
+        ))}
+      </select>
 
       <div className="point-filters" role="group" aria-label="Filtrar por balneabilidade">
         {FILTERS.map(({ key, label }) => (
@@ -44,16 +80,22 @@ export function Sidebar({
       </div>
 
       <div className="point-results">
-        {isLoading && <p className="point-feedback" role="status">Carregando pontos…</p>}
+        {isLoading && (
+          <p className="point-feedback" role="status">
+            Carregando pontos…
+          </p>
+        )}
         {isError && (
-          <p className="point-feedback error" role="alert">Não foi possível carregar os dados.</p>
+          <p className="point-feedback error" role="alert">
+            Não foi possível carregar os dados.
+          </p>
         )}
         {!isLoading && !isError && visiblePoints.length === 0 && (
           <div className="point-feedback" role="status">
-            {search.trim() ? (
+            {search.trim() || beachFilter !== 'TODAS' ? (
               <>
                 <strong>Nenhum ponto encontrado</strong>
-                <p>Tente outro nome de praia ou código de ponto.</p>
+                <p>Tente outra praia, outro código de ponto ou outro filtro.</p>
               </>
             ) : statusFilter !== 'TODOS' ? (
               <>

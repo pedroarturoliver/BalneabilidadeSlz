@@ -1,3 +1,5 @@
+import { renderReport } from './reportView.js';
+
 /**
  * Views: definem o formato público (JSON) que a API devolve.
  * Assim o frontend não depende da estrutura interna do MongoDB (_id, __v, etc.).
@@ -13,6 +15,7 @@ export function renderPoint(point, latest = null) {
     coordinates: { lat, lng },
     status: latest?.status ?? 'SEM_DADOS',
     sampledAt: latest?.sampledAt ?? null,
+    report: latest?.report?._id ? renderReport(latest.report) : null,
   };
 }
 
@@ -41,9 +44,7 @@ export function renderPointHistory({ point, history }) {
     history: history.map((m) => ({
       status: m.status,
       sampledAt: m.sampledAt,
-      report: m.report
-        ? { title: m.report.title, issuedAt: m.report.issuedAt, sourceUrl: m.report.sourceUrl }
-        : null,
+      report: renderReport(m.report),
     })),
   };
 }

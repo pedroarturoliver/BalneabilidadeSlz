@@ -44,6 +44,45 @@
   line-height: 22px;
 }
 
+.beach-filter {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 10px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.report-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 12px;
+  padding: 9px 11px;
+  border: 1px solid var(--accent-border);
+  border-radius: 9px;
+  background: var(--accent-surface);
+  color: var(--body-text);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.report-notice button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .point-search::placeholder {
   color: var(--muted);
   opacity: 1;
@@ -353,11 +392,12 @@
   top: 16px;
   left: 50%;
   width: min(332px, calc(100% - 124px));
+  display: flex;
+  flex-direction: column;
   max-height: min(55%, 460px);
-  padding: 12px 15px 16px;
+  padding: 12px 0 0;
   transform: translateX(-50%);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
@@ -367,10 +407,21 @@
 
 .point-details-header {
   display: flex;
+  flex: 0 0 auto;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 11px;
+  padding: 0 15px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.point-details-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 11px 15px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .point-details-header h2 {
@@ -465,6 +516,28 @@
   border-bottom: 1px solid var(--border);
 }
 
+.point-history-list li {
+  justify-content: space-between;
+}
+
+.point-history-list li[aria-current='true'] {
+  margin-inline: -6px;
+  padding-inline: 6px;
+  border-radius: 6px;
+  background: var(--accent-surface);
+}
+
+.point-history-report {
+  display: flex;
+  flex-direction: column;
+  line-height: 17px;
+}
+
+.point-history-report span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .point-history-list li:last-child {
   padding-bottom: 0;
   border-bottom: 0;
@@ -512,12 +585,75 @@
     line-height: 17px;
   }
 
+  /* No celular o painel ocupa a largura do mapa, acima dos botões de zoom (no tablet, até 440px) */
   .point-details {
-    top: 12px;
-    right: 12px;
-    left: 70px;
-    width: min(332px, calc(100% - 82px));
-    max-height: 60%;
+    z-index: 1001;
+    top: 10px;
+    right: 0;
+    left: 0;
+    width: min(440px, calc(100% - 20px));
+    max-height: calc(100% - 20px);
+    margin-inline: auto;
     transform: none;
   }
+
+  .point-details-header h2 {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .point-details-header p {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  /* Com o painel aberto, a legenda só atrapalharia */
+  .map-area:has(.point-details) .map-legend {
+    display: none;
+  }
+}
+
+/* Telas baixas (celular deitado): painel e legenda mais compactos */
+@media (max-height: 520px) and (min-width: 769px) {
+  .map-layout {
+    min-height: 260px;
+  }
+
+  .point-details {
+    top: 10px;
+    max-height: calc(100% - 20px);
+  }
+
+  .map-legend {
+    bottom: 24px;
+    left: 10px;
+    width: auto;
+    gap: 4px;
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .map-area:has(.point-details) .map-legend {
+    display: none;
+  }
+
+  .map-sidebar {
+    padding-top: 10px;
+  }
+
+  .map-sidebar h1 {
+    margin-bottom: 8px;
+    font-size: 18px;
+    line-height: 24px;
+  }
+}
+
+.point-map-link {
+  display: inline-block;
+  margin: 0 0 4px;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 500;
 }

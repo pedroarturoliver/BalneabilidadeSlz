@@ -7,8 +7,18 @@ const schema = z.object({
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   SOURCE_URL: z.string().url(),
   SYNC_CRON: z.string().optional().default(''),
+  // Sincroniza ao subir a API (pega laudos lançados enquanto ela estava desligada)
+  SYNC_ON_START: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
+  // Proxies na frente da API (Vercel, Render, nginx): o limite de requisições usa o IP real
+  TRUST_PROXY: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .default(process.env.VERCEL ? 1 : 0),
   ADMIN_API_KEY: z.string().min(8),
-  STORAGE_DIR: z.string().default('./storage/pdfs'),
 });
 
 const parsed = schema.safeParse(process.env);

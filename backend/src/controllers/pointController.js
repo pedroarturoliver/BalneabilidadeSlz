@@ -8,8 +8,8 @@ import {
 /** Controllers só orquestram: recebem a requisição, chamam o service (Model) e a View. */
 export const pointController = {
   async index(req, res) {
-    const { status, format } = req.validated.query;
-    const items = await balneabilityService.getPointsWithLatestStatus({ status });
+    const { status, format, report } = req.validated.query;
+    const items = await balneabilityService.getPointsWithLatestStatus({ status, reportId: report });
     res.json(format === 'geojson' ? renderPointsAsGeoJSON(items) : renderPointCollection(items));
   },
 

@@ -7,7 +7,9 @@ const http = axios.create({
 });
 
 export const api = {
+  // report: id do laudo escolhido; sem ele, a API usa o resultado mais recente
   getPoints: (params) => http.get('/points', { params }).then((r) => r.data),
   getPointHistory: (code) => http.get(`/points/${code}/history`).then((r) => r.data),
-  getSummary: () => http.get('/summary').then((r) => r.data),
+  getSummary: (params) => http.get('/summary', { params }).then((r) => r.data),
+  getReports: (params) => http.get('/reports', { params }).then((r) => r.data),
 };

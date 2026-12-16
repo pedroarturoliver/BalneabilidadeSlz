@@ -9,7 +9,6 @@ import fs from 'node:fs';
 process.env.MONGODB_URI ??= 'mongodb://localhost/test';
 process.env.SOURCE_URL ??= 'https://www.sema.ma.gov.br/laudos-de-balneabilidade';
 process.env.ADMIN_API_KEY ??= 'chave-de-teste';
-process.env.STORAGE_DIR ??= './storage/pdfs';
 
 const { readTableByOcr, closeOcr } = await import('../../src/scraper/ocrTableReader.js');
 after(closeOcr);
